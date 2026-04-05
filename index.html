@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El espacio y quien lo habita · EEP1 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+/* =============================================
+   VARIABLES & RESET
+   ============================================= */
+:root {
+  --white:      #FFFFFF;
+  --black:      #0D0D0D;
+  --gray-warm:  #D9D5CE;
+  --gray-light: #F5F4F0;
+  --gray-rule:  #D0CDC8;
+  --gray-mid:   #888888;
+  --gray-text:  #4A4A4A;
+
+  --title:   clamp(2.2rem, 5.5vw, 5rem);
+  --h2:      clamp(1.4rem, 3.2vw, 2.6rem);
+  --h3:      clamp(1rem,   2vw,   1.6rem);
+  --body:    clamp(0.72rem, 1.25vw, 0.98rem);
+  --label:   clamp(0.58rem, 0.85vw, 0.72rem);
+  --quote:   clamp(0.82rem, 1.5vw,  1.12rem);
+  --q-big:   clamp(1.4rem,  3.5vw,  3rem);
+
+  --px: clamp(2.5rem, 7vw, 6.5rem);
+  --py: clamp(1.8rem, 4.5vh, 3.5rem);
+  --gap: clamp(0.5rem, 1.5vw, 1.2rem);
+
+  --ease: 640ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  background: var(--white);
+  color: var(--black);
+  cursor: none;
+}
+
+/* =============================================
+   SLIDE BASE
+   ============================================= */
+.slide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: var(--py) var(--px);
+}
+
+/* =============================================
+   TYPOGRAPHY
+   ============================================= */
+.serif      { font-family: 'Cormorant Garamond', Georgia, serif; }
+.t-display  { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: var(--title); line-height: 1.02; letter-spacing: -0.025em; }
+.t-h2       { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: var(--h2); line-height: 1.15; letter-spacing: -0.01em; }
+.t-h3       { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: var(--h3); letter-spacing: 0.1em; text-transform: uppercase; }
+.t-body     { font-family: 'Montserrat', sans-serif; font-weight: 300; font-size: var(--body); line-height: 1.8; color: var(--gray-text); }
+.t-label    { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: var(--label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray-mid); }
+.t-quote    { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; font-size: var(--quote); line-height: 1.7; }
+.t-q-big    { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; font-size: var(--q-big); line-height: 1.1; letter-spacing: -0.015em; }
+
+em { font-style: italic; }
+strong { font-weight: 600; }
+
+.rule        { height: 1px; background: var(--gray-rule); }
+.rule-short  { width: clamp(2rem, 5vw, 4rem); height: 1px; background: var(--black); }
+.rule-v      { width: 1px; background: var(--gray-rule); }
+
+/* =============================================
+   NAVIGATION
+   ============================================= */
+.nav-dots {
+  position: fixed; right: clamp(1rem, 2.5vw, 2rem); top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 0.45rem; z-index: 100;
+}
+.nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--gray-warm); cursor: pointer;
+  transition: background 300ms, transform 300ms;
+  border: none; padding: 0;
+}
+.nav-dot.active { background: var(--black); transform: scale(1.5); }
+
+.slide-counter {
+  position: fixed; bottom: clamp(1rem, 2vh, 1.8rem); right: var(--px); z-index: 100;
+}
+
+.cursor {
+  position: fixed; width: 7px; height: 7px; background: var(--black);
+  border-radius: 50%; pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%); mix-blend-mode: multiply;
+  transition: transform 80ms;
+}
+
+/* =============================================
+   ANIMATIONS
+   ============================================= */
+.fu {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity var(--ease), transform var(--ease);
+}
+.fu.d1 { transition-delay: 80ms; }
+.fu.d2 { transition-delay: 220ms; }
+.fu.d3 { transition-delay: 380ms; }
+.fu.d4 { transition-delay: 520ms; }
+.fu.d5 { transition-delay: 660ms; }
+.fu.d6 { transition-delay: 800ms; }
+.fu.d7 { transition-delay: 940ms; }
+
+.slide.active .fu { opacity: 1; transform: translateY(0); }
+
+.lr { width: 0; transition: width 900ms cubic-bezier(0.16,1,0.3,1); transition-delay: 350ms; }
+.slide.active .lr { width: clamp(2rem,5vw,4rem); }
+.slide.active .lr.full { width: 100%; }
+
+.scale-in {
+  opacity: 0; transform: scale(0.88);
+  transition: opacity 900ms ease, transform 900ms cubic-bezier(0.16,1,0.3,1);
+  transition-delay: 350ms;
+}
+.slide.active .scale-in { opacity: 1; transform: scale(1); }
+
+/* =============================================
+   QUOTE SLIDE SHARED
+   ============================================= */
+.quote-slide-inner {
+  display: flex; flex-direction: column;
+  justify-content: center; height: 100%;
+  gap: clamp(1.2rem, 2.5vh, 2rem);
+  max-width: 820px;
+}
+.q-attribution {
+  display: flex; align-items: center; gap: 0.8rem; margin-top: 0.3rem;
+}
+.q-dash { width: clamp(1.5rem,3vw,2.5rem); height: 1px; background: currentColor; opacity: 0.3; flex-shrink: 0; }
+
+/* =============================================
+   S1 — PORTADA
+   ============================================= */
+#s1 { background: var(--white); justify-content: space-between; }
+#s1 .s1-top { display: flex; align-items: center; gap: 1rem; }
+#s1 .s1-rule-v {
+  position: absolute; left: var(--px); top: var(--py);
+  width: 1px; height: clamp(2.5rem, 6vh, 5rem);
+  background: var(--gray-warm);
+  opacity: 0; transition: opacity 600ms 200ms;
+}
+#s1.active .s1-rule-v { opacity: 1; }
+
+/* =============================================
+   S2 — LA PREGUNTA
+   ============================================= */
+#s2 { background: var(--black); justify-content: center; }
+#s2 .bg-num {
+  position: absolute; right: calc(var(--px) - 1rem); top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(8rem, 22vw, 20rem);
+  font-weight: 300; line-height: 1;
+  color: rgba(255,255,255,0.04); user-select: none;
+  pointer-events: none;
+}
+#s2 .question {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-style: italic;
+  font-size: clamp(2.5rem, 7vw, 6.5rem);
+  line-height: 0.98; color: var(--white);
+  letter-spacing: -0.02em; max-width: 13ch;
+}
+#s2 .zumthor-hint {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-weight: 300;
+  font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+  color: rgba(255,255,255,0.35);
+  max-width: 42ch; line-height: 1.65;
+  border-left: 1px solid rgba(255,255,255,0.12);
+  padding-left: 1rem; margin-top: 1.5rem;
+}
+
+/* =============================================
+   S3 — EL VACÍO
+   ============================================= */
+#s3 { background: var(--white); justify-content: center; }
+#s3 .s3-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem,7vw,6rem); align-items: center; width: 100%;
+}
+#s3 .void-circle {
+  width: clamp(140px,24vw,280px); height: clamp(140px,24vw,280px);
+  border-radius: 50%; border: 1px solid var(--gray-warm);
+  display: flex; align-items: center; justify-content: center;
+  justify-self: center;
+}
+#s3 .void-dot { width: 28%; height: 28%; border-radius: 50%; background: var(--black); }
+#s3 .quote-block {
+  border-left: 1px solid var(--gray-rule);
+  padding-left: clamp(1rem,2vw,1.5rem);
+  margin-top: 0.3rem;
+}
+
+/* =============================================
+   S4 — MENDES DA ROCHA QUOTE
+   ============================================= */
+#s4 { background: var(--black); justify-content: center; }
+#s4 .q-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-weight: 300;
+  font-size: clamp(1.3rem, 3.2vw, 2.8rem);
+  line-height: 1.15; color: var(--white);
+  letter-spacing: -0.01em; max-width: 22ch;
+}
+#s4 .q-sub {
+  font-family: 'Montserrat', sans-serif; font-weight: 300;
+  font-size: var(--body); color: rgba(255,255,255,0.4);
+  max-width: 48ch; line-height: 1.75; margin-top: 0.8rem;
+}
+#s4 .attr { color: rgba(255,255,255,0.3); }
+#s4 .q-dash { background: rgba(255,255,255,0.3); }
+
+/* =============================================
+   S5 — TRES FORMAS
+   ============================================= */
+#s5 { background: var(--gray-light); justify-content: center; }
+#s5 .cols {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 0;
+  width: 100%; margin-top: 1.8rem;
+}
+#s5 .col {
+  padding: clamp(1.2rem,2.5vw,2rem) clamp(1.2rem,2.5vw,2rem);
+  border-left: 1px solid var(--gray-rule);
+  display: flex; flex-direction: column; gap: 0.8rem;
+}
+#s5 .col:first-child { border-left: none; padding-left: 0; }
+#s5 .roman {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem,4vw,3.2rem); font-weight: 300;
+  color: var(--gray-warm); line-height: 1;
+}
+#s5 .col-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: clamp(0.7rem,1.1vw,0.85rem);
+  color: var(--gray-mid); line-height: 1.55; margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+/* =============================================
+   S6 — TOYO ITO QUOTE
+   ============================================= */
+#s6 { background: var(--white); justify-content: center; }
+#s6 .ito-grid {
+  display: grid; grid-template-columns: 1fr 1px 1fr;
+  gap: 0; align-items: start; width: 100%; max-width: 1000px;
+  margin-top: 1.8rem;
+}
+#s6 .ito-col { display: flex; flex-direction: column; gap: 0.8rem; }
+#s6 .ito-col:first-child { padding-right: clamp(1.5rem,3vw,2.5rem); }
+#s6 .ito-col:last-child  { padding-left: clamp(1.5rem,3vw,2.5rem); }
+
+/* =============================================
+   S7 — EL ESPACIO NOS CONSTRUYE
+   ============================================= */
+#s7 { background: var(--black); justify-content: center; }
+#s7 .inner { max-width: 800px; display: flex; flex-direction: column; gap: 1.8rem; }
+#s7 .big {
+  font-family: 'Cormorant Garamond', serif; font-weight: 300;
+  font-size: clamp(1.8rem,4.5vw,4.2rem);
+  line-height: 1.08; letter-spacing: -0.015em; color: var(--white);
+}
+#s7 .big em { font-style: italic; color: rgba(255,255,255,0.55); }
+#s7 .body-w { color: rgba(255,255,255,0.45); }
+#s7 .note-w {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: clamp(0.85rem,1.5vw,1.05rem);
+  color: rgba(255,255,255,0.25); letter-spacing: 0.02em;
+}
+
+/* =============================================
+   S8 — LA PERSPECTIVA
+   ============================================= */
+#s8 { background: var(--white); justify-content: center; overflow: hidden; }
+#s8 svg.lines {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; transition: opacity 1.2s ease 300ms;
+}
+#s8.active svg.lines { opacity: 1; }
+#s8 .inner { position: relative; z-index: 2; max-width: 640px; display: flex; flex-direction: column; gap: 1.8rem; }
+#s8 .per-title {
+  font-family: 'Cormorant Garamond', serif; font-weight: 300;
+  font-size: clamp(1.8rem,4.5vw,4rem); line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+#s8 .per-title em { font-style: italic; color: var(--gray-text); }
+
+/* =============================================
+   S9 — NO SATISFACE
+   ============================================= */
+#s9 { background: var(--gray-light); justify-content: center; }
+#s9 .inner { max-width: 820px; display: flex; flex-direction: column; gap: 2rem; }
+#s9 .stmt {
+  font-family: 'Cormorant Garamond', serif; font-weight: 300;
+  font-size: clamp(1.8rem,4.5vw,4rem); line-height: 1.1; letter-spacing: -0.015em;
+}
+#s9 .stmt em { font-style: italic; color: var(--gray-text); }
+#s9 .qb { border-left: 1px solid var(--gray-rule); padding-left: 1.4rem; display: flex; flex-direction: column; gap: 0.5rem; }
+#s9 .resist {
+  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-size: clamp(0.72rem,1vw,0.85rem);
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--black);
+  margin-bottom: 0.3rem;
+}
+
+/* =============================================
+   S10 — KENGO KUMA QUOTE
+   ============================================= */
+#s10 { background: var(--black); justify-content: center; }
+#s10 .kuma-main {
+  font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300;
+  font-size: clamp(1.5rem,3.8vw,3.4rem); line-height: 1.1;
+  color: var(--white); letter-spacing: -0.01em; max-width: 22ch;
+}
+#s10 .kuma-body {
+  font-family: 'Montserrat', sans-serif; font-weight: 300;
+  font-size: var(--body); color: rgba(255,255,255,0.4);
+  max-width: 50ch; line-height: 1.8; margin-top: 1rem;
+}
+#s10 .attr { color: rgba(255,255,255,0.3); }
+#s10 .q-dash { background: rgba(255,255,255,0.3); }
+
+/* =============================================
+   S11 — MÚSICA Y ARQUITECTURA
+   ============================================= */
+#s11 { background: var(--white); justify-content: center; }
+#s11 .mus-cols {
+  display: grid; grid-template-columns: 1fr 1px 1fr;
+  align-items: start; margin-top: 1.8rem; width: 100%; max-width: 920px;
+}
+#s11 .mus-col { display: flex; flex-direction: column; gap: 0.9rem; }
+#s11 .mus-col:first-child { padding-right: clamp(1.5rem,3vw,2.5rem); }
+#s11 .mus-col:last-child  { padding-left: clamp(1.5rem,3vw,2.5rem); }
+#s11 .mus-item { display: flex; align-items: baseline; gap: 0.6rem; }
+#s11 .mus-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gray-warm); flex-shrink: 0; margin-bottom: 2px; }
+
+/* =============================================
+   S12 — LOS CAMPOS
+   ============================================= */
+#s12 { background: var(--gray-light); justify-content: center; }
+#s12 .campo-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 0; width: 100%; max-width: 1000px; margin-top: 1.5rem;
+}
+#s12 .campo {
+  padding: clamp(1rem,2vw,1.8rem);
+  border: 1px solid var(--gray-rule);
+  border-right: none; border-top: none;
+  display: flex; flex-direction: column; gap: 0.4rem;
+}
+#s12 .campo:nth-child(3n)   { border-right: 1px solid var(--gray-rule); }
+#s12 .campo:nth-child(-n+3) { border-top: 1px solid var(--gray-rule); }
+#s12 .c-name {
+  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-size: clamp(0.9rem,2vw,1.5rem); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#s12 .c-desc { font-size: clamp(0.62rem,0.95vw,0.77rem); font-weight: 300; color: var(--gray-mid); line-height: 1.5; }
+
+/* =============================================
+   S13 — CIERRE
+   ============================================= */
+#s13 { background: var(--black); justify-content: center; align-items: flex-start; }
+#s13 .close-q {
+  font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic;
+  font-size: clamp(3.5rem,10vw,9rem); line-height: 0.93;
+  color: var(--white); letter-spacing: -0.03em;
+}
+#s13 .close-sub {
+  font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic;
+  font-size: clamp(1.2rem,3.5vw,3rem);
+  color: rgba(255,255,255,0.35); margin-top: 1.2rem;
+}
+#s13 footer {
+  position: absolute; bottom: var(--py); left: var(--px);
+  display: flex; align-items: center; gap: 1.2rem;
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 680px) {
+  #s3 .s3-grid, #s6 .ito-grid, #s11 .mus-cols { grid-template-columns: 1fr; }
+  #s3 .void-circle { display: none; }
+  #s5 .cols { grid-template-columns: 1fr; }
+  #s5 .col { border-left: none; border-top: 1px solid var(--gray-rule); padding-left: 0; }
+  #s5 .col:first-child { border-top: none; }
+  #s12 .campo-grid { grid-template-columns: 1fr 1fr; }
+  #s12 .campo:nth-child(3n)   { border-right: none; }
+  #s12 .campo:nth-child(2n)   { border-right: 1px solid var(--gray-rule); }
+  #s12 .campo:nth-child(-n+2) { border-top: 1px solid var(--gray-rule); }
+  .rule-v.mus-div, .rule-v.ito-div { display: none; }
+  #s6 .ito-col:first-child { padding-right: 0; margin-bottom: 1.5rem; }
+  #s6 .ito-col:last-child  { padding-left: 0; }
+  #s11 .mus-col:first-child { padding-right: 0; margin-bottom: 1.5rem; }
+  #s11 .mus-col:last-child  { padding-left: 0; }
+}
+@media (max-height: 620px) {
+  :root { --py: 1rem; --px: clamp(1.5rem,4vw,3.5rem); }
+  .nav-dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fu, .scale-in { opacity: 1 !important; transform: none !important; transition-duration: 0.01ms !important; }
+  .lr { width: clamp(2rem,5vw,4rem) !important; transition-duration: 0.01ms !important; }
+  .slide.active .lr.full { width: 100% !important; }
+  #s8 svg.lines { opacity: 1 !important; }
+  html { scroll-behavior: auto; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<nav class="nav-dots" id="navDots" aria-label="Navegación"></nav>
+<div class="slide-counter"><span class="t-label" id="counterText">01 / 13</span></div>
+
+<!-- ======================================================
+     S1 — PORTADA
+     ====================================================== -->
+<section class="slide" id="s1" data-index="0">
+  <div class="s1-rule-v"></div>
+
+  <div class="fu d1" style="display:flex; align-items:center; gap:0.8rem;">
+    <span class="t-label">UCA · Arquitectura</span>
+    <span style="width:3px;height:3px;border-radius:50%;background:var(--gray-warm);display:inline-block;"></span>
+    <span class="t-label">EEP1 · 2026</span>
+  </div>
+
+  <div style="margin-top:auto; display:flex; flex-direction:column; gap:1.5rem;">
+    <div class="rule-short lr fu d3"></div>
+    <h1 class="t-display fu d3">El espacio<br><em>y quien</em><br>lo habita.</h1>
+    <span class="t-label fu d4">Robles · Fernández</span>
+  </div>
+</section>
+
+
+<!-- ======================================================
+     S2 — LA PREGUNTA
+     ====================================================== -->
+<section class="slide" id="s2" data-index="1">
+  <div class="bg-num" aria-hidden="true">01</div>
+
+  <div class="fu d1"><span class="t-label" style="color:rgba(255,255,255,0.25);">La pregunta</span></div>
+
+  <div style="margin:auto 0; display:flex; flex-direction:column;">
+    <p class="question fu d2">¿Por qué<br>el espacio<br>nos mueve?</p>
+    <blockquote class="zumthor-hint fu d3">
+      "Hay algo más grande que vos en este mundo."
+      <footer style="margin-top:0.5rem;"><cite class="t-label" style="font-style:normal;color:rgba(255,255,255,0.2);">— Peter Zumthor</cite></footer>
+    </blockquote>
+  </div>
+</section>
+
+
+<!-- ======================================================
+     S3 — EL VACÍO
+     ====================================================== -->
+<section class="slide" id="s3" data-index="2">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label">02 — El vacío</span>
+  </div>
+
+  <div class="s3-grid">
+    <div class="void-circle scale-in" aria-hidden="true">
+      <div class="void-dot"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1.4rem;">
+      <h2 class="t-h2 fu d2">La arquitectura trabaja<br>con la ausencia.</h2>
+      <div class="rule-short lr fu d2"></div>
+      <blockquote class="quote-block fu d3">
+        <p class="t-quote" style="color:var(--gray-text);">
+          "Treinta radios convergen en un cubo,<br>
+          pero es el vacío interior del cubo<br>
+          lo que hace útil a la rueda."
+        </p>
+        <footer style="margin-top:0.5rem;"><cite class="t-label" style="font-style:normal;">— Lao Tse · <em>Tao Te Ching</em></cite></footer>
+      </blockquote>
+      <p class="t-body fu d4" style="max-width:46ch;">
+        La materia define el límite. El vacío define el espacio.
+        El arquitecto diseña lo que no está.
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+</section>
+
+
+<!-- ======================================================
+     S4 — PAULO MENDES DA ROCHA
+     ====================================================== -->
+<section class="slide" id="s4" data-index="3">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label" style="color:rgba(255,255,255,0.2);">Paulo Mendes da Rocha</span>
+  </div>
+
+  <div class="quote-slide-inner">
+    <p class="q-text fu d2">
+      "La transformación de la naturaleza:<br>
+      una fusión total de ciencia, arte y tecnología<br>
+      en una declaración sublime de<br>
+      <em>dignidad e inteligencia humana</em><br>
+      a través de los espacios que construimos."
+    </p>
+    <p class="q-sub fu d3">
+      Arquitectura no como objeto — como acto.
+      No como respuesta funcional, sino como gesto de la especie.
+      Mendes da Rocha entendía la arquitectura como la pregunta
+      más audaz que el ser humano le hace al mundo.
+    </p>
+    <div class="q-attribution fu d4" style="color:rgba(255,255,255,0.3);">
+      <span class="q-dash"></span>
+      <span class="t-label attr">Premio Pritzker 2006 · São Paulo, Brasil</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================================================
+     S5 — TRES FORMAS
+     ====================================================== -->
+<section class="slide" id="s5" data-index="4">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label">03 — Tres formas de habitar</span>
+  </div>
+
+  <h2 class="t-h2 fu d2">Tres formas de habitar <em>el mismo espacio.</em></h2>
+
+  <div class="cols" style="margin-top:auto;">
+    <div class="col fu d3">
+      <div class="roman">I</div>
+      <div class="t-h3" style="margin-bottom:0.2rem;">Percibir</div>
+      <p class="t-body" style="font-size:clamp(0.68rem,1.05vw,0.85rem);">
+        Lo que entra por los sentidos sin pedirlo.
+        La luz, la temperatura, el sonido del material.
+        Lo inmediato e involuntario.
+      </p>
+    </div>
+    <div class="col fu d4">
+      <div class="roman">II</div>
+      <div class="t-h3" style="margin-bottom:0.2rem;">Sentir</div>
+      <p class="t-body" style="font-size:clamp(0.68rem,1.05vw,0.85rem);">
+        Lo que el espacio activa en el cuerpo.
+        La emoción que no se eligió.
+        La postura que cambia sin decidirlo.
+      </p>
+    </div>
+    <div class="col fu d5">
+      <div class="roman">III</div>
+      <div class="t-h3" style="margin-bottom:0.2rem;">Comprender</div>
+      <p class="t-body" style="font-size:clamp(0.68rem,1.05vw,0.85rem);">
+        Lo que se lee, se interpreta, se recuerda.
+        El significado que tarda.
+        Lo que vuelve cuando el espacio ya no está.
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+</section>
+
+
+<!-- ======================================================
+     S6 — TOYO ITO
+     ====================================================== -->
+<section class="slide" id="s6" data-index="5">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label">Toyo Ito</span>
+  </div>
+
+  <h2 class="t-h2 fu d2">El espacio como vestimenta.<br><em>El cuerpo como medida.</em></h2>
+
+  <div class="ito-grid" style="margin-top:auto;">
+    <div class="ito-col fu d3">
+      <blockquote>
+        <p class="t-quote" style="color:var(--gray-text); font-size:clamp(0.88rem,1.6vw,1.15rem);">
+          "Mis edificios son como prendas de vestir
+          que envuelven al ser humano.
+          Cuando los arquitectos diseñan,
+          a menudo se concentran en la forma,
+          el exterior, la imagen.
+          Pero un edificio es algo que el cuerpo habita."
+        </p>
+        <footer style="margin-top:0.6rem;">
+          <cite class="t-label" style="font-style:normal;">— Toyo Ito · ArchDaily, 2021</cite>
+        </footer>
+      </blockquote>
+    </div>
+    <div class="rule-v ito-div" style="align-self:stretch; min-height:160px;"></div>
+    <div class="ito-col fu d4">
+      <blockquote>
+        <p class="t-quote" style="color:var(--gray-text); font-size:clamp(0.88rem,1.6vw,1.15rem);">
+          "Prefiero lo blando a lo duro,
+          la curva a la recta,
+          la ambigüedad a la claridad,
+          la diversidad espacial al funcionalismo,
+          lo natural a lo artificial."
+        </p>
+        <footer style="margin-top:0.6rem;">
+          <cite class="t-label" style="font-style:normal;">— Toyo Ito · MoMA, Nueva York</cite>
+        </footer>
+      </blockquote>
+      <p class="t-body fu d5" style="margin-top:0.5rem; max-width:38ch; font-size:clamp(0.68rem,1.05vw,0.82rem);">
+        Premio Pritzker 2013. La Sendai Mediatheque
+        como "bosque de columnas" donde la estructura
+        imita el movimiento del agua y los árboles.
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+</section>
+
+
+<!-- ======================================================
+     S7 — EL ESPACIO NOS CONSTRUYE
+     ====================================================== -->
+<section class="slide" id="s7" data-index="6">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label" style="color:rgba(255,255,255,0.2);">04 — El espacio nos construye</span>
+  </div>
+
+  <div class="inner">
+    <h2 class="big fu d2">
+      No solo habitamos<br>los espacios.<br><em>Los espacios nos habitan.</em>
+    </h2>
+    <div class="rule-short lr" style="background:rgba(255,255,255,0.2);"></div>
+    <p class="t-body body-w fu d3" style="max-width:52ch;">
+      Salís de una catedral y notás que algo cambió en tu cuerpo.
+      No decidiste cambiar de postura.
+      No elegiste que la escala te afectara.
+      El espacio lo hizo — sin preguntarte.
+    </p>
+    <p class="note-w fu d4">
+      El espacio no es neutral. Nunca lo fue.
+    </p>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+</section>
+
+
+<!-- ======================================================
+     S8 — LA PERSPECTIVA NO ES INOCENTE
+     ====================================================== -->
+<section class="slide" id="s8" data-index="7">
+  <!-- Perspective lines -->
+  <svg class="lines" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="rgba(0,0,0,0.05)" stroke-width="1" fill="none">
+      <line x1="920" y1="280" x2="-100" y2="20"/>
+      <line x1="920" y1="280" x2="-100" y2="100"/>
+      <line x1="920" y1="280" x2="-100" y2="185"/>
+      <line x1="920" y1="280" x2="-100" y2="280"/>
+      <line x1="920" y1="280" x2="-100" y2="375"/>
+      <line x1="920" y1="280" x2="-100" y2="460"/>
+      <line x1="920" y1="280" x2="-100" y2="540"/>
+    </g>
+    <circle cx="920" cy="280" r="5" fill="rgba(0,0,0,0.12)"/>
+    <circle cx="920" cy="280" r="18" stroke="rgba(0,0,0,0.05)" fill="none"/>
+    <circle cx="920" cy="280" r="38" stroke="rgba(0,0,0,0.03)" fill="none"/>
+  </svg>
+
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label">05 — La perspectiva no es inocente</span>
+  </div>
+
+  <div class="inner" style="max-width:620px;">
+    <h2 class="per-title fu d2">
+      El punto de fuga<br><em>construye</em><br>al que mira.
+    </h2>
+    <div class="rule-short lr fu d2"></div>
+    <p class="t-body fu d3" style="max-width:50ch;">
+      Brunelleschi no inventó solo una técnica de representación.
+      Inventó un tipo de sujeto: uno que mira desde un único punto,
+      centrado, privilegiado, exterior al espacio que observa.
+    </p>
+    <p class="t-body fu d4" style="max-width:50ch; color:var(--black); font-style:italic; font-family:'Cormorant Garamond',serif; font-size:clamp(0.85rem,1.5vw,1.05rem);">
+      Toda decisión proyectual posiciona a alguien.<br>
+      ¿A quién estás posicionando?
+    </p>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+</section>
+
+
+<!-- ======================================================
+     S9 — EL BUEN ESPACIO NO SATISFACE
+     ====================================================== -->
+<section class="slide" id="s9" data-index="8">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label">06 — El buen espacio no satisface</span>
+  </div>
+
+  <div class="inner">
+    <h2 class="stmt fu d2">
+      El buen espacio no satisface.<br><em>Genera tensión.</em>
+    </h2>
+
+    <div class="qb fu d3">
+      <p class="resist">Peter Zumthor · Thinking Architecture</p>
+      <p class="t-quote" style="color:var(--gray-text);">
+        "En una sociedad que celebra lo inessencial,
+        la arquitectura puede oponer resistencia,
+        contrarrestar el derroche de formas y significados
+        y hablar su propio lenguaje."
+      </p>
+    </div>
+
+    <div class="qb fu d4">
+      <p class="resist">Zumthor · Presence in Architecture · Tel Aviv, 2013</p>
+      <p class="t-quote" style="color:var(--gray-text);">
+        "La gran arquitectura tiene la misma capacidad
+        que un encuentro humano poderoso:
+        se instala en tu memoria y en tus sentimientos.
+        No sabés exactamente qué fue.
+        Solo sabés que algo pasó."
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+</section>
+
+
+<!-- ======================================================
+     S10 — KENGO KUMA
+     ====================================================== -->
+<section class="slide" id="s10" data-index="9">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label" style="color:rgba(255,255,255,0.2);">Kengo Kuma</span>
+  </div>
+
+  <div class="quote-slide-inner">
+    <p class="kuma-main fu d2">
+      "Un espacio no es un objeto visual.
+      El espacio y el cuerpo
+      están en colaboración.
+      Se experimentan juntos."
+    </p>
+    <p class="kuma-body fu d3">
+      Kuma desafía la supremacía del ojo en arquitectura.
+      Sus edificios están pensados para el cuerpo entero:
+      la textura que se toca, la temperatura del material,
+      el sonido que la madera apaga, el peso que el bambú libera.
+      "No shadow means no spirit" — sin sombra no hay espíritu.
+    </p>
+    <div class="q-attribution fu d4">
+      <span class="q-dash"></span>
+      <span class="t-label attr">Premio Pritzker 2024 · Tokyo, Japón</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================================================
+     S11 — MÚSICA Y ARQUITECTURA
+     ====================================================== -->
+<section class="slide" id="s11" data-index="10">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label">07 — Música y arquitectura</span>
+  </div>
+
+  <h2 class="t-h2 fu d2">Las dos artes que involucran<br><em>todo el cuerpo.</em></h2>
+
+  <p class="t-body fu d3" style="max-width:56ch; margin-top:0.6rem;">
+    No solo sensación — también movimiento.
+    Ambas organizan el tiempo del cuerpo:
+    una con sonido, otra con espacio.
+    Las dos te ponen en marcha sin pedirte permiso.
+  </p>
+
+  <div class="mus-cols" style="margin-top:auto;">
+    <div class="mus-col fu d3">
+      <div class="t-h3" style="margin-bottom:0.6rem;">Arquitectura</div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">La promenade · el paseo arquitectónico</span></div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">La escalera · el ascenso</span></div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">El umbral · el pasaje</span></div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">La secuencia · el ritmo espacial</span></div>
+    </div>
+    <div class="rule-v mus-div" style="align-self:stretch; min-height:140px;"></div>
+    <div class="mus-col fu d4">
+      <div class="t-h3" style="margin-bottom:0.6rem;">Música</div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">El ritmo · el tiempo organizado</span></div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">La dinámica · la intensidad</span></div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">El silencio · la pausa necesaria</span></div>
+      <div class="mus-item"><div class="mus-dot"></div><span class="t-body">La resolución · o su ausencia</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+</section>
+
+
+<!-- ======================================================
+     S12 — LOS CAMPOS
+     ====================================================== -->
+<section class="slide" id="s12" data-index="11">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label">08 — Los campos de acción</span>
+  </div>
+
+  <h2 class="t-h2 fu d2" style="max-width:30ch;">
+    Cada campo es una pregunta<br><em>sobre el habitar.</em>
+  </h2>
+
+  <div class="campo-grid" style="margin-top:auto;">
+    <div class="campo fu d3">
+      <div class="c-name">Orden</div>
+      <div class="c-desc">Las reglas que hacen posible la experiencia. Lo que organiza sin suprimir.</div>
+    </div>
+    <div class="campo fu d3">
+      <div class="c-name">Flujo</div>
+      <div class="c-desc">El movimiento de los cuerpos en el espacio. La dirección del habitar.</div>
+    </div>
+    <div class="campo fu d4">
+      <div class="c-name">Límite</div>
+      <div class="c-desc">Lo que separa y lo que une. El umbral como condición del espacio.</div>
+    </div>
+    <div class="campo fu d4">
+      <div class="c-name">Gravedad</div>
+      <div class="c-desc">La relación del objeto con la tierra. El peso como decisión proyectual.</div>
+    </div>
+    <div class="campo fu d5">
+      <div class="c-name">Energía</div>
+      <div class="c-desc">Lo que el espacio activa. La tensión, la calma, el estímulo.</div>
+    </div>
+    <div class="campo fu d5">
+      <div class="c-name">Materia</div>
+      <div class="c-desc">La presencia de lo construido. La textura, el peso, el tiempo en los materiales.</div>
+    </div>
+  </div>
+
+  <p class="t-label fu d6" style="margin-top:auto; padding-top:0.8rem; max-width:60ch;">
+    No son técnicas. Son maneras de preguntar qué hace el espacio con quienes lo habitan.
+  </p>
+</section>
+
+
+<!-- ======================================================
+     S13 — CIERRE
+     ====================================================== -->
+<section class="slide" id="s13" data-index="12">
+  <div class="fu d1" style="margin-bottom:auto;">
+    <span class="t-label" style="color:rgba(255,255,255,0.2);">09 — La pregunta que queda</span>
+  </div>
+
+  <div>
+    <h2 class="close-q fu d2">¿Qué espacio<br>querés<br>producir?</h2>
+    <p class="close-sub fu d3">¿Y para quién?</p>
+  </div>
+
+  <div style="margin-top:auto;"></div>
+
+  <footer class="fu d4">
+    <span class="t-label" style="color:rgba(255,255,255,0.18);">EEP1 · 2026</span>
+    <span style="width:1px;height:0.8em;background:rgba(255,255,255,0.1);display:inline-block;"></span>
+    <span class="t-label" style="color:rgba(255,255,255,0.18);">Robles · Fernández</span>
+  </footer>
+</section>
+
+
+<!-- ======================================================
+     JAVASCRIPT
+     ====================================================== -->
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const navEl   = document.getElementById('navDots');
+  const counter = document.getElementById('counterText');
+  const cursor  = document.getElementById('cursor');
+  const total   = slides.length;
+  let current   = 0;
+  let lastWheel = 0;
+
+  /* Build dots */
+  slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    b.setAttribute('aria-label', `Slide ${i+1}`);
+    b.addEventListener('click', () => goTo(i));
+    navEl.appendChild(b);
+  });
+
+  function updateUI(i) {
+    document.querySelectorAll('.nav-dot').forEach((d,j) => d.classList.toggle('active', j === i));
+    counter.textContent = `${String(i+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+    slides.forEach((s,j) => s.classList.toggle('active', j === i));
+    current = i;
+  }
+
+  function goTo(i) {
+    if (i < 0 || i >= total) return;
+    slides[i].scrollIntoView({ behavior: 'smooth' });
+    updateUI(i);
+  }
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    if (['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); goTo(Math.min(current+1,total-1)); }
+    if (['ArrowUp','ArrowLeft','PageUp'].includes(e.key))          { e.preventDefault(); goTo(Math.max(current-1,0)); }
+  });
+
+  /* Wheel */
+  window.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now - lastWheel < 750) return;
+    lastWheel = now;
+    if (e.deltaY > 0) goTo(Math.min(current+1,total-1));
+    else              goTo(Math.max(current-1,0));
+  }, { passive: false });
+
+  /* Touch */
+  let ty0 = 0;
+  window.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchend',   e => {
+    const d = ty0 - e.changedTouches[0].clientY;
+    if (Math.abs(d) > 45) {
+      if (d > 0) goTo(Math.min(current+1,total-1));
+      else       goTo(Math.max(current-1,0));
+    }
+  }, { passive: true });
+
+  /* IntersectionObserver */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting && en.intersectionRatio >= 0.55)
+        updateUI(parseInt(en.target.dataset.index));
+    });
+  }, { threshold: 0.55 });
+  slides.forEach(s => obs.observe(s));
+
+  /* Cursor */
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+
+  /* Init */
+  updateUI(0);
+})();
+</script>
+
+</body>
+</html>
